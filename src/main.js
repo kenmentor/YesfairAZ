@@ -278,18 +278,16 @@ import './style.css'
     const p = Math.min(Math.max(-r.top / total, 0), 1)
     const vh = window.innerHeight
     if (mobile.matches) {
-      // Ship is pinned (sticky) and glides bow-to-stern across the viewport
-      // while the task cards flow up over it.
+      // Ship holds in place, then moves past; messages come up after.
       tapes.forEach((t) => { t.style.transform = '' })
       if (grid) grid.style.transform = ''
       texts.forEach((t) => t.classList.add('lit'))
       if (ship && shipBg) {
         const vw = window.innerWidth
         const S = ship.offsetWidth || vw * 2
-        const x0 = vw / 2 + S / 2 - 160
-        const x1 = -(vw / 2 + S / 2 - 100)
-        shipBg.style.transform = `translate3d(${(x0 + p * (x1 - x0)).toFixed(1)}px,0,0)`
-        shipBg.style.opacity = `${(1 - p).toFixed(2)}`
+        const q = Math.min(Math.max((p - 0.18) / 0.37, 0), 1)
+        shipBg.style.transform = `translate3d(${(-q * (vw + S) / 2).toFixed(1)}px,0,0)`
+        shipBg.style.opacity = `${(1 - q).toFixed(2)}`
       }
       return
     }
