@@ -330,18 +330,18 @@ nav div{display:flex;gap:32px;align-items:center}
   .engshow-word{font-size:clamp(30px,9vw,44px)}
 }
 
-/* Cargo (section-4) - mobile: pinned section, ship bow-first with task cards
-   trailing beside it in one sideways glide; center card lights up (desktop untouched) */
+/* Cargo (section-4) - mobile: normal scroll. Ship slides off to the side first,
+   then the task cards come up in a plain stacked list (desktop untouched) */
 @media (max-width:900px){
-  .s4{height:380vh}
-  .s4-sticky{position:sticky;top:0;height:100vh;height:100svh;min-height:0;display:flex;align-items:center;gap:2vw;width:max-content;max-width:none;padding:0;margin:0;overflow:visible;will-change:transform}
-  .s4-shipbg{position:relative;inset:auto;display:block;flex:none;z-index:0;pointer-events:none;margin:0;overflow:visible}
-  .s4-shipbg img{width:auto;height:min(52svh,440px);max-width:none;margin:0;display:block;transform:scaleX(-1);opacity:1}
-  .s4-copy{display:contents}
-  .s4-tape{display:flex;flex-direction:row;align-items:stretch;gap:2vw;height:auto;flex:none;min-width:0;transform:none}
-  .s4-grid{display:contents}
-  .s4-text{flex:0 0 86vw;max-width:86vw;height:min(58svh,500px);justify-content:center;background:rgba(255,255,255,.9);border:1px solid rgba(1,35,57,.12);border-radius:20px;padding:26px 24px;gap:10px;opacity:.35;transform:none}
+  .s4{height:auto}
+  .s4-sticky{position:relative;height:auto;min-height:0;display:block;padding:10vh 6vw 8vh;overflow:clip}
+  .s4-shipbg{position:relative;inset:auto;display:flex;align-items:center;justify-content:center;z-index:0;pointer-events:none;margin:0 0 28px;overflow:visible}
+  .s4-shipbg img{width:auto;height:min(36svh,300px);max-width:100%;margin:0;display:block;transform:scaleX(-1);opacity:1}
+  .s4-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:520px;margin:0 auto;padding:0;min-height:0}
+  .s4-copy{display:flex;min-width:0;max-width:100%}
+  .s4-tape{display:flex;flex-direction:column;gap:12px;height:auto;min-width:0;transform:none}
+  .s4-text{background:rgba(255,255,255,.92);border:1px solid rgba(1,35,57,.12);border-radius:16px;padding:20px 18px;gap:8px;opacity:1;transform:none}
   .s4-text.lit{opacity:1;transform:none}
-  .s4-text h3{font-size:24px;line-height:1.1}
-  .s4-text p{font-size:16px;line-height:1.65;max-width:100%}
+  .s4-text h3{font-size:22px;line-height:1.1}
+  .s4-text p{font-size:15px;line-height:1.6;max-width:100%}
 }

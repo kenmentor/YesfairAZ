@@ -278,26 +278,22 @@ import './style.css'
     const p = Math.min(Math.max(-r.top / total, 0), 1)
     const vh = window.innerHeight
     if (mobile.matches) {
-      // Pinned section, one rigid track glides left as you swipe down: ship
-      // bow-first with the task cards trailing beside it. Center card lights up.
+      // Normal scroll: the ship slides off to the left and fades as you
+      // enter, then the task cards come up in a plain list.
       tapes.forEach((t) => { t.style.transform = '' })
-      if (ship) ship.style.transform = ''
       if (grid) grid.style.transform = ''
-      if (shipBg) shipBg.style.transform = ''
-      const vw = window.innerWidth
-      const track = wrap.querySelector('.s4-sticky')
-      const trackW = track ? track.scrollWidth : vw
-      const x0 = vw - 60
-      if (track) track.style.transform = `translate3d(${(x0 - p * (x0 + trackW - vw)).toFixed(1)}px,0,0)`
-      const cx = vw / 2
-      texts.forEach((t) => {
-        const tr = t.getBoundingClientRect()
-        t.classList.toggle('lit', Math.abs(tr.left + tr.width / 2 - cx) < vw * 0.42)
-      })
+      texts.forEach((t) => t.classList.add('lit'))
+      if (ship && shipBg) {
+        const vw = window.innerWidth
+        const S = ship.offsetWidth || vw
+        const q = Math.min(p * 2.5, 1)
+        shipBg.style.transform = `translate3d(${(-q * (vw + S) / 2).toFixed(1)}px,0,0)`
+        shipBg.style.opacity = `${(1 - q).toFixed(2)}`
+      }
       return
     }
     if (grid) grid.style.transform = ''
-    if (shipBg) shipBg.style.transform = ''
+    if (shipBg) { shipBg.style.transform = ''; shipBg.style.opacity = '' }
     if (wrap.querySelector('.s4-sticky')) wrap.querySelector('.s4-sticky').style.transform = ''
     if (ship && !reduce) {
       const y = (0.5 - p) * 1.5 * vh
