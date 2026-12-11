@@ -292,7 +292,7 @@ import './style.css'
       const cx = vw / 2
       texts.forEach((t) => {
         const tr = t.getBoundingClientRect()
-        t.classList.toggle('lit', Math.abs(tr.left + tr.width / 2 - cx) < vw * 0.3)
+        t.classList.toggle('lit', Math.abs(tr.left + tr.width / 2 - cx) < vw * 0.42)
       })
       return
     }
