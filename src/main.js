@@ -278,19 +278,18 @@ import './style.css'
     const p = Math.min(Math.max(-r.top / total, 0), 1)
     const vh = window.innerHeight
     if (mobile.matches) {
-      // Normal scroll: the ship slides off to the left and fades as you
-      // enter, then the task cards come up in a plain list.
+      // Ship is pinned (sticky) and glides bow-to-stern across the viewport
+      // while the task cards flow up over it.
       tapes.forEach((t) => { t.style.transform = '' })
       if (grid) grid.style.transform = ''
       texts.forEach((t) => t.classList.add('lit'))
       if (ship && shipBg) {
         const vw = window.innerWidth
         const S = ship.offsetWidth || vw * 2
-        const q = Math.min(p * 2, 1)
-        const x = (-q * (vw + S) / 2).toFixed(1)
-        const s = (1 - q * 0.08).toFixed(3)
-        shipBg.style.transform = `translate3d(${x}px,0,0) scale(${s})`
-        shipBg.style.opacity = `${(1 - q).toFixed(2)}`
+        const x0 = vw / 2 + S / 2 - 160
+        const x1 = -(vw / 2 + S / 2 - 100)
+        shipBg.style.transform = `translate3d(${(x0 + p * (x1 - x0)).toFixed(1)}px,0,0)`
+        shipBg.style.opacity = `${(1 - p).toFixed(2)}`
       }
       return
     }
