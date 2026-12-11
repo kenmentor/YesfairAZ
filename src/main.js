@@ -286,8 +286,8 @@ import './style.css'
       if (ship && shipBg) {
         const vw = window.innerWidth
         const S = ship.offsetWidth || vw * 2
-        const x0 = vw / 2 + S / 2 - 120
-        const x1 = -(vw / 2 + S / 2 + 80)
+        const x0 = vw / 2 + S / 2 - 40
+        const x1 = -(vw / 2 + S / 2)
         const q = Math.min(p / 0.45, 1)
         shipBg.style.transform = `translate3d(${(x0 + q * (x1 - x0)).toFixed(1)}px,0,0)`
       }
