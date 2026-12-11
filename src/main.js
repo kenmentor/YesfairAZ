@@ -267,31 +267,31 @@ import './style.css'
   const texts = [...wrap.querySelectorAll('.s4-text')]
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const mobile = window.matchMedia('(max-width: 900px)')
-  // Mobile: calm stacked cards — no transforms, everything lit.
-  function applyMobile() {
-    texts.forEach((t) => t.classList.add('lit'))
-    tapes.forEach((t) => { t.style.transform = '' })
-    if (ship) ship.style.transform = ''
-  }
+  // Mobile: ship is pinned by CSS (sticky), tapes are flattened — no JS
+  // transforms. Texts still light up as they pass the ship.
   function onScroll() {
-    if (mobile.matches) { applyMobile(); return }
     const r = wrap.getBoundingClientRect()
     const total = r.height - window.innerHeight
     if (total <= 0) return
     const p = Math.min(Math.max(-r.top / total, 0), 1)
     const vh = window.innerHeight
-    if (ship && !reduce) {
+    if (mobile.matches) {
+      if (ship) ship.style.transform = ''
+      tapes.forEach((t) => { t.style.transform = '' })
+    } else if (ship && !reduce) {
       const y = (0.5 - p) * 1.5 * vh
       ship.style.transform = `translateY(${y.toFixed(1)}px) rotate(90deg) scale(1.25)`
     } else if (ship && reduce) {
       ship.style.transform = 'rotate(90deg) scale(1.25)'
     }
-    if (reduce) {
+    if (reduce && !mobile.matches) {
       texts.forEach((t) => t.classList.add('lit'))
       return
     }
-    const shift = (0.5 - p) * 1.5 * vh
-    tapes.forEach((t) => { t.style.transform = `translateY(${shift.toFixed(1)}px)` })
+    if (!mobile.matches) {
+      const shift = (0.5 - p) * 1.5 * vh
+      tapes.forEach((t) => { t.style.transform = `translateY(${shift.toFixed(1)}px)` })
+    }
     const mid = vh / 2
     texts.forEach((t) => {
       const tr = t.getBoundingClientRect()
