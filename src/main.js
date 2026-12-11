@@ -285,9 +285,11 @@ import './style.css'
       texts.forEach((t) => t.classList.add('lit'))
       if (ship && shipBg) {
         const vw = window.innerWidth
-        const S = ship.offsetWidth || vw
-        const q = Math.min(p * 2.5, 1)
-        shipBg.style.transform = `translate3d(${(-q * (vw + S) / 2).toFixed(1)}px,0,0)`
+        const S = ship.offsetWidth || vw * 2
+        const q = Math.min(p * 2, 1)
+        const x = (-q * (vw + S) / 2).toFixed(1)
+        const s = (1 - q * 0.08).toFixed(3)
+        shipBg.style.transform = `translate3d(${x}px,0,0) scale(${s})`
         shipBg.style.opacity = `${(1 - q).toFixed(2)}`
       }
       return
