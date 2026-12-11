@@ -43,7 +43,9 @@ import './style.css'
   onScroll()
 })()
 
-// Hero engineer hands off to the black section — pinned, then snaps into place
+// Hero engineer hands off to the black section — pinned, then snaps into place.
+// Runs on desktop AND mobile (off only with reduced-motion). On mobile the
+// pinned image also morphs to the black section's image box so the snap is seamless.
 ;(function () {
   const hero = document.getElementById('top')
   const heroEng = document.querySelector('.hero__eng')
@@ -51,12 +53,13 @@ import './style.css'
   const engWrap = document.getElementById('engineer')
   const blackImg = document.getElementById('engImg')
   if (!hero || !heroEng || !heroMedia || !engWrap || !blackImg) return
-  const desktop = window.matchMedia('(min-width: 901px)')
+  const small = window.matchMedia('(max-width: 900px)')
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
   let mode = 'static'
   let lock = null
   let hideTimer = 0
-  const capable = () => desktop.matches && !reduce.matches
+  let lastW = window.innerWidth
+  const capable = () => !reduce.matches
   function clearFixed() {
     heroEng.style.position = ''
     heroEng.style.top = ''
@@ -66,15 +69,23 @@ import './style.css'
     heroEng.style.zIndex = ''
     heroEng.style.visibility = ''
     heroEng.style.opacity = ''
+    heroEng.style.transition = ''
     heroMedia.style.zIndex = ''
+  }
+  function morphTo(rect) {
+    heroEng.style.top = rect.top + 'px'
+    heroEng.style.left = rect.left + 'px'
+    heroEng.style.width = rect.width + 'px'
+    heroEng.style.height = rect.height + 'px'
   }
   function update() {
     if (!capable()) {
-      // Mobile/tablet: the handoff is desktop-only — never touch the
-      // engineer image here, the showcase module owns it on small screens.
-      if (mode !== 'static') { clearFixed(); mode = 'static'; lock = null; blackImg.style.opacity = '' }
+      if (mode !== 'static') { clearFixed(); mode = 'static'; lock = null }
       return
     }
+    // Mobile: pin with scroll position, never viewport height (the URL bar
+    // constantly changes innerHeight and would flap the pin on/off).
+    if (small.matches) { updateMobile(); return }
     const vh = window.innerHeight
     const heroRect = hero.getBoundingClientRect()
     if (heroRect.bottom > vh + 8) {
@@ -86,14 +97,66 @@ import './style.css'
       const r = heroEng.getBoundingClientRect()
       lock = { top: r.top, left: r.left, width: r.width, height: r.height }
       heroEng.style.position = 'fixed'
-      heroEng.style.top = r.top + 'px'
-      heroEng.style.left = r.left + 'px'
-      heroEng.style.width = r.width + 'px'
-      heroEng.style.height = r.height + 'px'
+      morphTo(r)
       heroEng.style.zIndex = '5'
       heroMedia.style.zIndex = '5'
       mode = 'locked'
     }
+    updateSnap(heroEng.getBoundingClientRect())
+  }
+  // Mobile handoff: static at page top, pinned while the hero leaves, then
+  // tracked 1:1 onto the black image every frame — no transitions, so nothing
+  // can drift and snap back.
+  function updateMobile() {
+    if (window.scrollY <= 4) {
+      if (mode !== 'static') { clearFixed(); mode = 'static'; lock = null }
+      blackImg.style.opacity = '0'
+      return
+    }
+    if (mode === 'static') {
+      const r = heroEng.getBoundingClientRect()
+      lock = { top: r.top, left: r.left, width: r.width, height: r.height }
+      heroEng.style.position = 'fixed'
+      morphTo(r)
+      heroEng.style.zIndex = '5'
+      heroMedia.style.zIndex = '5'
+      mode = 'locked'
+    }
+    const bRect = engWrap.getBoundingClientRect()
+    const shotOn = engWrap.querySelector('.engshow-shot.on')
+    if (mode === 'locked' && bRect.top <= 4) {
+      mode = 'snapped'
+      window.clearTimeout(hideTimer)
+    }
+    if (mode === 'snapped') {
+      if (bRect.top > 14) {
+        mode = 'locked'
+        window.clearTimeout(hideTimer)
+        if (lock) morphTo(lock)
+        heroEng.style.visibility = ''
+        heroEng.style.opacity = ''
+        blackImg.style.opacity = '0'
+      } else {
+        if (lock) morphTo(blackImg.getBoundingClientRect())
+        if (shotOn) {
+          heroEng.style.visibility = 'hidden'
+          blackImg.style.opacity = '0'
+        } else {
+          blackImg.style.opacity = '1'
+          if (heroEng.style.visibility !== 'hidden') {
+            window.clearTimeout(hideTimer)
+            hideTimer = window.setTimeout(() => {
+              if (mode === 'snapped' && !engWrap.querySelector('.engshow-shot.on')) heroEng.style.visibility = 'hidden'
+            }, 220)
+          }
+        }
+      }
+    } else if (mode === 'locked') {
+      blackImg.style.opacity = '0'
+    }
+  }
+  // Desktop snap handling (geometry never changes after lock — pure crossfade).
+  function updateSnap() {
     const bRect = engWrap.getBoundingClientRect()
     const shotOn = engWrap.querySelector('.engshow-shot.on')
     if (mode === 'locked' && bRect.top <= 4) {
@@ -132,6 +195,10 @@ import './style.css'
   }
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', () => {
+    // Mobile browser chrome (URL bar) changes height constantly while scrolling —
+    // only a width change (rotation) invalidates the pinned rect.
+    if (small.matches && window.innerWidth === lastW) { onScroll(); return }
+    lastW = window.innerWidth
     clearFixed(); mode = 'static'; lock = null; onScroll()
   })
   window.addEventListener('load', onScroll)

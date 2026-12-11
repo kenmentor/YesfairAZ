@@ -287,6 +287,7 @@ nav div{display:flex;gap:32px;align-items:center}
 
 /* Engineer showcase — mobile: big bottom-anchored engineer, copy on top (desktop untouched) */
 @media (max-width:900px){
+  .engshow{height:400vh}
   .engshow-sticky{padding:0 6vw}
   .engshow-grid{grid-template-rows:auto minmax(0,1fr);gap:10px;align-content:stretch;height:100%;padding-top:2vh}
   .engshow-copy{order:1;align-items:flex-start;min-width:0}
@@ -294,7 +295,7 @@ nav div{display:flex;gap:32px;align-items:center}
   .engshow-text h3{font-size:clamp(24px,6.4vw,30px);line-height:1.06;text-wrap:balance}
   .engshow-text p{font-size:15px;line-height:1.6;max-width:100%}
   .engshow-visual{order:2;padding:0;min-height:0;align-items:end;margin:0 -6vw}
-  .engshow-words{max-width:100%;align-self:end;margin-bottom:1vh}
+  .engshow-words{max-width:100%;align-self:start;margin-top:1vh}
   .engshow-word{font-size:clamp(44px,15vw,72px);white-space:nowrap}
   .engshow-visual img#engImg{width:100%;max-width:480px;height:auto;max-height:58svh;object-fit:contain;object-position:50% 100%;margin:0 auto}
   .engshow-shot{width:100%;max-width:400px;margin:0 auto}
