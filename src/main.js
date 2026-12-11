@@ -265,6 +265,7 @@ import './style.css'
   const ship = document.getElementById('s4Ship')
   const tapes = [...wrap.querySelectorAll('.s4-tape')]
   const texts = [...wrap.querySelectorAll('.s4-text')]
+  const grid = wrap.querySelector('.s4-grid')
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const mobile = window.matchMedia('(max-width: 900px)')
   // Mobile: ship is pinned by CSS (sticky), tapes are flattened — no JS
@@ -276,17 +277,23 @@ import './style.css'
     const p = Math.min(Math.max(-r.top / total, 0), 1)
     const vh = window.innerHeight
     if (mobile.matches) {
-      // Ship sails vertically through the viewport as you swipe:
-      // tip (bow) first, end (stern) last.
-      if (ship && !reduce) {
-        const sh = ship.offsetHeight || vh * 0.62
-        const y = (0.5 - p) * (vh + sh - 200)
-        ship.style.transform = `translateY(${y.toFixed(1)}px)`
-      } else if (ship) {
-        ship.style.transform = ''
-      }
+      // Pinned section, horizontal glide: cards slide left as you swipe down.
+      // Ship stays put behind them. Highlight the card nearest screen center.
+      if (ship) ship.style.transform = ''
       tapes.forEach((t) => { t.style.transform = '' })
-    } else if (ship && !reduce) {
+      if (grid) {
+        const maxX = Math.max(0, grid.scrollWidth - window.innerWidth)
+        grid.style.transform = `translate3d(${(-p * maxX).toFixed(1)}px,0,0)`
+      }
+      const cx = window.innerWidth / 2
+      texts.forEach((t) => {
+        const tr = t.getBoundingClientRect()
+        t.classList.toggle('lit', Math.abs(tr.left + tr.width / 2 - cx) < window.innerWidth * 0.3)
+      })
+      return
+    }
+    if (grid) grid.style.transform = ''
+    if (ship && !reduce) {
       const y = (0.5 - p) * 1.5 * vh
       ship.style.transform = `translateY(${y.toFixed(1)}px) rotate(90deg) scale(1.25)`
     } else if (ship && reduce) {

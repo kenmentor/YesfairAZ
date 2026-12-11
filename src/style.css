@@ -330,17 +330,17 @@ nav div{display:flex;gap:32px;align-items:center}
   .engshow-word{font-size:clamp(30px,9vw,44px)}
 }
 
-/* Cargo (section-4) - mobile: horizontal ship pinned in the middle, task texts
-   flow up and down past it as you swipe (desktop untouched) */
+/* Cargo (section-4) - mobile: section pinned in place, ship steady behind,
+   task cards glide horizontally as you swipe (desktop untouched) */
 @media (max-width:900px){
-  .s4{height:auto}
-  .s4-sticky{position:relative;height:auto;min-height:0;display:block;padding:0 6vw;overflow:visible}
-  .s4-shipbg{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center;justify-content:center;z-index:0;pointer-events:none;margin:0 -6vw;overflow:hidden}
-  .s4-shipbg img{width:auto;height:min(62svh,520px);max-width:none;margin:0;transform:none;opacity:1}
-  .s4-grid{position:relative;z-index:1;grid-template-columns:minmax(0,1fr);gap:12px;max-width:520px;margin:-100svh auto 0;padding:28vh 0 36vh;min-height:0}
+  .s4{height:350vh}
+  .s4-sticky{position:sticky;top:0;height:100vh;height:100svh;min-height:0;display:block;padding:0;overflow:hidden}
+  .s4-shipbg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:0;pointer-events:none;margin:0;overflow:hidden}
+  .s4-shipbg img{width:auto;height:min(72svh,560px);max-width:none;margin:0;transform:none;opacity:1}
+  .s4-grid{position:absolute;inset:0;z-index:1;display:flex;align-items:center;gap:4vw;width:max-content;max-width:none;margin:0;padding:0 6vw 0 100vw;min-height:0;will-change:transform}
   .s4-copy{display:contents}
   .s4-tape{display:contents}
-  .s4-text{background:rgba(255,255,255,.9);border:1px solid rgba(1,35,57,.12);border-radius:16px;padding:18px;gap:8px;opacity:.35;transform:none}
+  .s4-text{flex:0 0 78vw;max-width:78vw;background:rgba(255,255,255,.9);border:1px solid rgba(1,35,57,.12);border-radius:16px;padding:18px;gap:8px;opacity:.35;transform:none}
   .s4-text.lit{opacity:1;transform:none}
   .s4-text h3{font-size:21px;line-height:1.12}
   .s4-text p{font-size:14.5px;line-height:1.6;max-width:100%}
