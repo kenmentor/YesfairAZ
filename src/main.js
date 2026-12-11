@@ -278,21 +278,27 @@ import './style.css'
     const p = Math.min(Math.max(-r.top / total, 0), 1)
     const vh = window.innerHeight
     if (mobile.matches) {
-      // Ship only: bow-first glide across the pinned viewport — from the
-      // very tip at the start to the very end at the finish.
+      // Pinned section, one rigid track glides left as you swipe down: ship
+      // bow-first with the task cards trailing beside it. Center card lights up.
       tapes.forEach((t) => { t.style.transform = '' })
+      if (ship) ship.style.transform = ''
       if (grid) grid.style.transform = ''
-      if (ship && shipBg) {
-        const vw = window.innerWidth
-        const S = ship.offsetWidth || vw * 2
-        const x0 = vw - 20
-        const x1 = -(S - 20)
-        shipBg.style.transform = `translate3d(${(x0 + p * (x1 - x0)).toFixed(1)}px,0,0)`
-      }
+      if (shipBg) shipBg.style.transform = ''
+      const vw = window.innerWidth
+      const track = wrap.querySelector('.s4-sticky')
+      const trackW = track ? track.scrollWidth : vw
+      const x0 = vw - 60
+      if (track) track.style.transform = `translate3d(${(x0 - p * (x0 + trackW - vw)).toFixed(1)}px,0,0)`
+      const cx = vw / 2
+      texts.forEach((t) => {
+        const tr = t.getBoundingClientRect()
+        t.classList.toggle('lit', Math.abs(tr.left + tr.width / 2 - cx) < vw * 0.3)
+      })
       return
     }
     if (grid) grid.style.transform = ''
     if (shipBg) shipBg.style.transform = ''
+    if (wrap.querySelector('.s4-sticky')) wrap.querySelector('.s4-sticky').style.transform = ''
     if (ship && !reduce) {
       const y = (0.5 - p) * 1.5 * vh
       ship.style.transform = `translateY(${y.toFixed(1)}px) rotate(90deg) scale(1.25)`

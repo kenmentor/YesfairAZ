@@ -330,11 +330,18 @@ nav div{display:flex;gap:32px;align-items:center}
   .engshow-word{font-size:clamp(30px,9vw,44px)}
 }
 
-/* Cargo (section-4) - mobile: ship only, bow-first glide as you swipe (desktop untouched) */
+/* Cargo (section-4) - mobile: pinned section, ship bow-first with task cards
+   trailing beside it in one sideways glide; center card lights up (desktop untouched) */
 @media (max-width:900px){
-  .s4{height:250vh}
-  .s4-sticky{position:sticky;top:0;height:100vh;height:100svh;min-height:0;display:block;padding:0;overflow:hidden}
-  .s4-shipbg{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-start;z-index:0;pointer-events:none;margin:0;overflow:visible;will-change:transform}
-  .s4-shipbg img{width:auto;height:min(40svh,340px);max-width:none;margin:0;transform:scaleX(-1);opacity:1}
-  .s4-grid{display:none}
+  .s4{height:400vh}
+  .s4-sticky{position:sticky;top:0;height:100vh;height:100svh;min-height:0;display:flex;align-items:center;gap:4vw;width:max-content;max-width:none;padding:0;margin:0;overflow:visible;will-change:transform}
+  .s4-shipbg{position:relative;inset:auto;display:block;flex:none;z-index:0;pointer-events:none;margin:0;overflow:visible}
+  .s4-shipbg img{width:auto;height:min(38svh,320px);max-width:none;margin:0;display:block;transform:scaleX(-1);opacity:1}
+  .s4-copy{display:contents}
+  .s4-tape{display:flex;flex-direction:row;align-items:center;gap:4vw;height:auto;flex:none;min-width:0;transform:none}
+  .s4-grid{display:contents}
+  .s4-text{flex:0 0 74vw;max-width:74vw;background:rgba(255,255,255,.9);border:1px solid rgba(1,35,57,.12);border-radius:16px;padding:18px;gap:8px;opacity:.35;transform:none}
+  .s4-text.lit{opacity:1;transform:none}
+  .s4-text h3{font-size:21px;line-height:1.12}
+  .s4-text p{font-size:14.5px;line-height:1.6;max-width:100%}
 }
