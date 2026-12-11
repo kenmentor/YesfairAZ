@@ -338,9 +338,9 @@ nav div{display:flex;gap:32px;align-items:center}
   .s4-shipbg{position:relative;inset:auto;display:block;flex:none;z-index:0;pointer-events:none;margin:0;overflow:visible}
   .s4-shipbg img{width:auto;height:min(52svh,440px);max-width:none;margin:0;display:block;transform:scaleX(-1);opacity:1}
   .s4-copy{display:contents}
-  .s4-tape{display:flex;flex-direction:row;align-items:center;gap:2vw;height:auto;flex:none;min-width:0;transform:none}
+  .s4-tape{display:flex;flex-direction:row;align-items:stretch;gap:2vw;height:auto;flex:none;min-width:0;transform:none}
   .s4-grid{display:contents}
-  .s4-text{flex:0 0 86vw;max-width:86vw;min-height:min(58svh,500px);justify-content:center;background:rgba(255,255,255,.9);border:1px solid rgba(1,35,57,.12);border-radius:20px;padding:26px 24px;gap:10px;opacity:.35;transform:none}
+  .s4-text{flex:0 0 86vw;max-width:86vw;height:min(58svh,500px);justify-content:center;background:rgba(255,255,255,.9);border:1px solid rgba(1,35,57,.12);border-radius:20px;padding:26px 24px;gap:10px;opacity:.35;transform:none}
   .s4-text.lit{opacity:1;transform:none}
   .s4-text h3{font-size:24px;line-height:1.1}
   .s4-text p{font-size:16px;line-height:1.65;max-width:100%}
