@@ -1,0 +1,301 @@
+import './style.css'
+
+// Engineer showcase — image never moves, only grows to settle; text swaps split-side
+;(function () {
+  const wrap = document.getElementById('engineer')
+  if (!wrap) return
+  const visual = wrap.querySelector('.engshow-visual')
+  const shots = [...wrap.querySelectorAll('.engshow-shot')]
+  const words = [...wrap.querySelectorAll('.engshow-word')]
+  const texts = [...wrap.querySelectorAll('.engshow-text')]
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  let cur = -1
+  let stage = -1
+  function setStep(step) {
+    if (step === cur) return
+    cur = step
+    texts.forEach((t) => t.classList.toggle('on', Number(t.dataset.text) === step))
+  }
+  function setStage(next) {
+    if (next === stage) return
+    stage = next
+    shots.forEach((s) => s.classList.toggle('on', Number(s.dataset.shot) === next))
+    words.forEach((w) => w.classList.toggle('on', Number(w.dataset.word) === next))
+  }
+  function onScroll() {
+    const r = wrap.getBoundingClientRect()
+    const total = r.height - window.innerHeight
+    if (total <= 0) { setStep(0); setStage(0); return }
+    const p = Math.min(Math.max(-r.top / total, 0), 1)
+    setStep(Math.min(2, Math.floor(p * 3)))
+    setStage(Math.min(4, Math.floor(p * 5)))
+  }
+  setStep(0)
+  setStage(0)
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('resize', onScroll)
+  onScroll()
+})()
+
+// Hero engineer hands off to the black section — pinned, then snaps into place
+;(function () {
+  const hero = document.getElementById('top')
+  const heroEng = document.querySelector('.hero__eng')
+  const heroMedia = document.querySelector('.hero__media')
+  const engWrap = document.getElementById('engineer')
+  const blackImg = document.getElementById('engImg')
+  if (!hero || !heroEng || !heroMedia || !engWrap || !blackImg) return
+  const desktop = window.matchMedia('(min-width: 901px)')
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
+  let mode = 'static'
+  let lock = null
+  let hideTimer = 0
+  const capable = () => desktop.matches && !reduce.matches
+  function clearFixed() {
+    heroEng.style.position = ''
+    heroEng.style.top = ''
+    heroEng.style.left = ''
+    heroEng.style.width = ''
+    heroEng.style.height = ''
+    heroEng.style.zIndex = ''
+    heroEng.style.visibility = ''
+    heroEng.style.opacity = ''
+    heroMedia.style.zIndex = ''
+  }
+  function update() {
+    if (!capable()) {
+      if (mode !== 'static') { clearFixed(); mode = 'static'; lock = null }
+      blackImg.style.opacity = ''
+      return
+    }
+    const vh = window.innerHeight
+    const heroRect = hero.getBoundingClientRect()
+    if (heroRect.bottom > vh + 8) {
+      if (mode !== 'static') { clearFixed(); mode = 'static'; lock = null }
+      blackImg.style.opacity = '0'
+      return
+    }
+    if (mode === 'static') {
+      const r = heroEng.getBoundingClientRect()
+      lock = { top: r.top, left: r.left, width: r.width, height: r.height }
+      heroEng.style.position = 'fixed'
+      heroEng.style.top = r.top + 'px'
+      heroEng.style.left = r.left + 'px'
+      heroEng.style.width = r.width + 'px'
+      heroEng.style.height = r.height + 'px'
+      heroEng.style.zIndex = '5'
+      heroMedia.style.zIndex = '5'
+      mode = 'locked'
+    }
+    const bRect = engWrap.getBoundingClientRect()
+    const shotOn = engWrap.querySelector('.engshow-shot.on')
+    if (mode === 'locked' && bRect.top <= 4) {
+      mode = 'snapped'
+      window.clearTimeout(hideTimer)
+    }
+    if (mode === 'snapped') {
+      if (bRect.top > 14) {
+        mode = 'locked'
+        window.clearTimeout(hideTimer)
+        heroEng.style.visibility = ''
+        heroEng.style.opacity = ''
+        blackImg.style.opacity = '0'
+      } else if (shotOn) {
+        heroEng.style.visibility = 'hidden'
+        blackImg.style.opacity = '0'
+      } else {
+        blackImg.style.opacity = '1'
+        if (heroEng.style.visibility !== 'hidden') {
+          window.clearTimeout(hideTimer)
+          hideTimer = window.setTimeout(() => {
+            if (mode === 'snapped' && !engWrap.querySelector('.engshow-shot.on')) heroEng.style.visibility = 'hidden'
+          }, 220)
+        }
+      }
+    } else if (mode === 'locked') {
+      blackImg.style.opacity = '0'
+    }
+  }
+  let tick = false
+  function onScroll() {
+    if (!tick) {
+      tick = true
+      requestAnimationFrame(() => { tick = false; update() })
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('resize', () => {
+    clearFixed(); mode = 'static'; lock = null; onScroll()
+  })
+  window.addEventListener('load', onScroll)
+  onScroll()
+})()
+
+// Produce — chick, palm, fish with clean crossfade transitions
+;(function () {
+  const wrap = document.getElementById('produce')
+  if (!wrap) return
+  const shots = [...wrap.querySelectorAll('.produce-shot')]
+  const texts = [...wrap.querySelectorAll('.produce-text')]
+  let cur = -1
+  function setStep(step) {
+    if (step === cur) return
+    cur = step
+    shots.forEach((s) => s.classList.toggle('on', Number(s.dataset.shot) === step))
+    texts.forEach((t) => t.classList.toggle('on', Number(t.dataset.text) === step))
+  }
+  function onScroll() {
+    const r = wrap.getBoundingClientRect()
+    const total = r.height - window.innerHeight
+    if (total <= 0) { setStep(0); return }
+    const p = Math.min(Math.max(-r.top / total, 0), 1)
+    setStep(Math.min(2, Math.floor(p * 3)))
+  }
+  setStep(0)
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('resize', onScroll)
+  onScroll()
+})()
+
+// Section 3 — sticky 3-step: pop cards + title swap only
+;(function () {
+  const wrap = document.getElementById('section-3')
+  if (!wrap) return
+  const cards = [...wrap.querySelectorAll('.s3-card')]
+  const texts = [...wrap.querySelectorAll('.s3-text')]
+  let cur = -1
+  function setStep(step) {
+    if (step === cur) return
+    cur = step
+    const visible = step + 2
+    cards.forEach((c, i) => c.classList.toggle('on', i < visible))
+    texts.forEach((t, i) => t.classList.toggle('on', i === step))
+  }
+  function onScroll() {
+    const r = wrap.getBoundingClientRect()
+    const total = r.height - window.innerHeight
+    if (total <= 0) { setStep(0); return }
+    const p = Math.min(Math.max(-r.top / total, 0), 1)
+    setStep(Math.min(2, Math.floor(p * 3)))
+  }
+  setStep(0)
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('resize', onScroll)
+  onScroll()
+})()
+
+// Section 4 — ship covers screen, scrolls vertical, text both sides
+;(function () {
+  const wrap = document.getElementById('section-4')
+  if (!wrap) return
+  const ship = document.getElementById('s4Ship')
+  const tapes = [...wrap.querySelectorAll('.s4-tape')]
+  const texts = [...wrap.querySelectorAll('.s4-text')]
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  function onScroll() {
+    const r = wrap.getBoundingClientRect()
+    const total = r.height - window.innerHeight
+    if (total <= 0) return
+    const p = Math.min(Math.max(-r.top / total, 0), 1)
+    const vh = window.innerHeight
+    if (ship && !reduce) {
+      const y = (0.5 - p) * 1.5 * vh
+      ship.style.transform = `translateY(${y.toFixed(1)}px) rotate(90deg) scale(1.25)`
+    } else if (ship && reduce) {
+      ship.style.transform = 'rotate(90deg) scale(1.25)'
+    }
+    if (reduce) {
+      texts.forEach((t) => t.classList.add('lit'))
+      return
+    }
+    const shift = (0.5 - p) * 1.5 * vh
+    tapes.forEach((t) => { t.style.transform = `translateY(${shift.toFixed(1)}px)` })
+    const mid = vh / 2
+    texts.forEach((t) => {
+      const tr = t.getBoundingClientRect()
+      const d = Math.abs(tr.top + tr.height / 2 - mid)
+      t.classList.toggle('lit', d < vh * 0.24)
+    })
+  }
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('resize', onScroll)
+  onScroll()
+})()
+
+// Contact form — validate + open mail client
+;(function () {
+  const form = document.getElementById('contactForm')
+  if (!form) return
+  const note = document.getElementById('cfNote')
+  form.addEventListener('submit', (e) => {
+    e.preventDefault()
+    const name = form.name.value.trim()
+    const email = form.email.value.trim()
+    const message = form.message.value.trim()
+    const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    if (!name || !okEmail || !message) {
+      if (note) {
+        note.textContent = 'Please add your name, a valid email and a message.'
+        note.className = 'cf-note err'
+      }
+      return
+    }
+    const subject = encodeURIComponent(`Website enquiry from ${name}`)
+    const body = encodeURIComponent(`${message}\n\n— ${name} (${email})`)
+    window.location.href = `mailto:contact@yesfairaz.com?subject=${subject}&body=${body}`
+    if (note) {
+      note.textContent = 'Opening your mail app — we will reply soon.'
+      note.className = 'cf-note ok'
+    }
+    form.reset()
+  })
+})()
+
+// Vector map — Africa focus, Nigeria highlighted, Calabar pin
+;(function () {
+  const el = document.getElementById('africaMap')
+  if (!el) return
+  function boot() {
+    if (!window.jsVectorMap) { setTimeout(boot, 300); return }
+    try {
+      const map = new window.jsVectorMap({
+        selector: '#africaMap',
+        map: 'world',
+        zoomButtons: false,
+        zoomOnScroll: false,
+        showTooltip: true,
+        regionsSelectable: true,
+        selectedRegions: ['NG'],
+        focusOn: { region: 'NG', animate: true },
+        regionStyle: {
+          initial: { fill: '#0E2E43' },
+          hover: { fill: '#E7E5C8' },
+          selected: { fill: '#E7E5C8' },
+          selectedHover: { fill: '#E7E5C8' },
+        },
+        markerStyle: { initial: { fill: '#E7E5C8', stroke: '#012339', r: 6 } },
+        markers: [{ name: 'Calabar — YesfairAZ HQ', coords: [4.95, 8.32] }],
+      })
+      void map
+      const fit = (animate) => {
+        try { map.setFocus({ region: 'NG', animate: !!animate }) } catch (e) {}
+        const factor = window.innerWidth <= 900 ? 0.62 : 0.36
+        try {
+          const s = map.getScale()
+          map.setScale(s * factor, undefined, undefined, !!animate)
+        } catch (e) { try { map.zoomOut() } catch (_) {} }
+        try { map.updateSize() } catch (e) {}
+      }
+      setTimeout(() => fit(false), 600)
+      let rt
+      window.addEventListener('resize', () => {
+        clearTimeout(rt)
+        rt = setTimeout(() => {
+          try { map.updateSize() } catch (e) {}
+          fit(false)
+        }, 250)
+      })
+    } catch (e) {}
+  }
+  boot()
+})()
