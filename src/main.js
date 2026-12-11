@@ -266,7 +266,15 @@ import './style.css'
   const tapes = [...wrap.querySelectorAll('.s4-tape')]
   const texts = [...wrap.querySelectorAll('.s4-text')]
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const mobile = window.matchMedia('(max-width: 900px)')
+  // Mobile: calm stacked cards — no transforms, everything lit.
+  function applyMobile() {
+    texts.forEach((t) => t.classList.add('lit'))
+    tapes.forEach((t) => { t.style.transform = '' })
+    if (ship) ship.style.transform = ''
+  }
   function onScroll() {
+    if (mobile.matches) { applyMobile(); return }
     const r = wrap.getBoundingClientRect()
     const total = r.height - window.innerHeight
     if (total <= 0) return
@@ -293,6 +301,7 @@ import './style.css'
   }
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', onScroll)
+  if (mobile.addEventListener) mobile.addEventListener('change', onScroll)
   onScroll()
 })()
 
