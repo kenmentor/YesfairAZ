@@ -276,7 +276,15 @@ import './style.css'
     const p = Math.min(Math.max(-r.top / total, 0), 1)
     const vh = window.innerHeight
     if (mobile.matches) {
-      if (ship) ship.style.transform = ''
+      // Ship sails vertically through the viewport as you swipe:
+      // tip (bow) first, end (stern) last.
+      if (ship && !reduce) {
+        const sh = ship.offsetHeight || vh * 0.62
+        const y = (0.5 - p) * (vh + sh - 200)
+        ship.style.transform = `translateY(${y.toFixed(1)}px)`
+      } else if (ship) {
+        ship.style.transform = ''
+      }
       tapes.forEach((t) => { t.style.transform = '' })
     } else if (ship && !reduce) {
       const y = (0.5 - p) * 1.5 * vh
