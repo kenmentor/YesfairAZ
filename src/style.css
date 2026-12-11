@@ -261,3 +261,58 @@ nav div{display:flex;gap:32px;align-items:center}
   .hero__eng{width:auto;max-width:100%;height:min(38vh,38dvh);object-fit:contain;margin-bottom:0}
 }
 @media (prefers-reduced-motion:reduce){.hero__bg{animation:none;clip-path:none}html{scroll-behavior:auto}}
+
+/* Mobile hero — clean stacked layout (hero only, desktop untouched) */
+@media (max-width:900px){
+  nav{padding:14px 5vw}
+  nav .logo{font-size:20px;gap:10px}
+  nav .logo img{width:34px;height:34px}
+  nav .pill{padding:11px 22px;font-size:14.5px}
+  .hero{grid-template-columns:minmax(0,1fr);align-content:start;gap:0;min-height:100svh;min-height:100dvh;padding:12px 5vw 0}
+  .hero__bg{clip-path:none;animation:none;filter:brightness(.52) saturate(1.05)}
+  .hero__copy{padding-bottom:14px}
+  .hero .label{font-size:11px;letter-spacing:.24em;margin-bottom:12px}
+  .hero h1{font-size:clamp(40px,12.8vw,60px);line-height:.9}
+  .hero h1 span{white-space:normal;text-wrap:balance;overflow-wrap:break-word}
+  .hero .sub{align-items:center;gap:12px 16px;margin-top:16px}
+  .hero .sub p{max-width:32ch;font-size:15.5px;line-height:1.55}
+  .hero__media{justify-content:center;margin:6px -5vw 0;padding:0 5vw}
+  .hero__eng{width:100%;max-width:440px;height:clamp(240px,54vw,340px);object-fit:contain;object-position:50% 100%;margin:0 auto}
+}
+@media (max-width:380px){
+  .hero h1{font-size:clamp(36px,12vw,48px)}
+  .hero .sub p{font-size:15px}
+  .hero__eng{height:clamp(220px,58vw,300px)}
+}
+
+/* Engineer showcase — mobile: big bottom-anchored engineer, copy on top (desktop untouched) */
+@media (max-width:900px){
+  .engshow-sticky{padding:0 6vw}
+  .engshow-grid{grid-template-rows:auto minmax(0,1fr);gap:10px;align-content:stretch;height:100%;padding-top:2vh}
+  .engshow-copy{order:1;align-items:flex-start;min-width:0}
+  .engshow-text{gap:10px;align-content:start}
+  .engshow-text h3{font-size:clamp(24px,6.4vw,30px);line-height:1.06;text-wrap:balance}
+  .engshow-text p{font-size:15px;line-height:1.6;max-width:100%}
+  .engshow-visual{order:2;padding:0;min-height:0;align-items:end}
+  .engshow-words{max-width:100%}
+  .engshow-word{font-size:clamp(44px,15vw,72px);white-space:nowrap}
+  .engshow-visual img#engImg{width:100%;max-width:460px;height:auto;max-height:54svh;object-fit:contain;object-position:50% 100%;margin:0 auto}
+  .engshow-shot{width:100%;max-width:380px;margin:0 auto}
+  .engshow-shot[data-shot="2"]{max-width:420px}
+  .engshow-shot img{width:100%;height:auto;max-height:54svh;object-fit:contain}
+}
+@media (max-width:380px){
+  .engshow-grid{gap:8px}
+  .engshow-text h3{font-size:clamp(22px,6vw,26px)}
+  .engshow-text p{font-size:14.5px}
+  .engshow-word{font-size:clamp(36px,14vw,54px)}
+}
+/* Short landscape phones — keep engineer + text inside the viewport */
+@media (max-width:900px) and (max-height:540px){
+  .engshow-grid{gap:8px}
+  .engshow-text h3{font-size:20px}
+  .engshow-text p{font-size:13.5px;line-height:1.5}
+  .engshow-visual{min-height:0}
+  .engshow-visual img#engImg,.engshow-shot img{max-height:44svh}
+  .engshow-word{font-size:clamp(30px,9vw,44px)}
+}
