@@ -8,6 +8,8 @@ import './style.css'
   const shots = [...wrap.querySelectorAll('.engshow-shot')]
   const words = [...wrap.querySelectorAll('.engshow-word')]
   const texts = [...wrap.querySelectorAll('.engshow-text')]
+  const blackImg = wrap.querySelector('#engImg')
+  const small = window.matchMedia('(max-width: 900px)')
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   let cur = -1
   let stage = -1
@@ -21,6 +23,9 @@ import './style.css'
     stage = next
     shots.forEach((s) => s.classList.toggle('on', Number(s.dataset.shot) === next))
     words.forEach((w) => w.classList.toggle('on', Number(w.dataset.word) === next))
+    // Mobile only — desktop keeps its hero-handoff behavior untouched.
+    // Show ONE image at a time: engineer at stage 0, the animal shot after.
+    if (blackImg && small.matches) blackImg.style.opacity = next === 0 ? '1' : '0'
   }
   function onScroll() {
     const r = wrap.getBoundingClientRect()
@@ -34,6 +39,7 @@ import './style.css'
   setStage(0)
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', onScroll)
+  if (small.addEventListener) small.addEventListener('change', () => { stage = -1; onScroll() })
   onScroll()
 })()
 
@@ -64,8 +70,9 @@ import './style.css'
   }
   function update() {
     if (!capable()) {
-      if (mode !== 'static') { clearFixed(); mode = 'static'; lock = null }
-      blackImg.style.opacity = ''
+      // Mobile/tablet: the handoff is desktop-only — never touch the
+      // engineer image here, the showcase module owns it on small screens.
+      if (mode !== 'static') { clearFixed(); mode = 'static'; lock = null; blackImg.style.opacity = '' }
       return
     }
     const vh = window.innerHeight
