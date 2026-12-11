@@ -336,7 +336,7 @@ nav div{display:flex;gap:32px;align-items:center}
   .s4{height:400vh}
   .s4-sticky{position:sticky;top:0;height:100vh;height:100svh;min-height:0;display:flex;align-items:center;gap:4vw;width:max-content;max-width:none;padding:0;margin:0;overflow:visible;will-change:transform}
   .s4-shipbg{position:relative;inset:auto;display:block;flex:none;z-index:0;pointer-events:none;margin:0;overflow:visible}
-  .s4-shipbg img{width:auto;height:min(38svh,320px);max-width:none;margin:0;display:block;transform:scaleX(-1);opacity:1}
+  .s4-shipbg img{width:auto;height:min(52svh,440px);max-width:none;margin:0;display:block;transform:scaleX(-1);opacity:1}
   .s4-copy{display:contents}
   .s4-tape{display:flex;flex-direction:row;align-items:center;gap:4vw;height:auto;flex:none;min-width:0;transform:none}
   .s4-grid{display:contents}
