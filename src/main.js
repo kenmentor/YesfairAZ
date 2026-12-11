@@ -285,13 +285,11 @@ import './style.css'
       texts.forEach((t) => t.classList.add('lit'))
       if (ship && shipBg) {
         const vw = window.innerWidth
-        const S = ship.offsetWidth || vw
-        const x0 = vw * 0.2
-        const x1 = -(S + 60)
-        const qm = Math.min(p / 0.45, 1)
-        const qf = Math.min(p / 0.3, 1)
-        shipBg.style.transform = `translate3d(${(x0 + qm * (x1 - x0)).toFixed(1)}px,0,0)`
-        shipBg.style.opacity = `${(1 - qf).toFixed(2)}`
+        const S = ship.offsetWidth || vw * 2
+        const x0 = vw / 2 + S / 2 - 120
+        const x1 = -(vw / 2 + S / 2 + 80)
+        const q = Math.min(p / 0.45, 1)
+        shipBg.style.transform = `translate3d(${(x0 + q * (x1 - x0)).toFixed(1)}px,0,0)`
       }
       return
     }
