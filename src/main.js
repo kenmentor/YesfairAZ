@@ -282,7 +282,6 @@ import './style.css'
       // the cards arrive — cards never overlap the ship. Then plain list.
       tapes.forEach((t) => { t.style.transform = '' })
       if (grid) grid.style.transform = ''
-      texts.forEach((t) => t.classList.add('lit'))
       if (ship && shipBg) {
         const vw = window.innerWidth
         const S = ship.offsetWidth || vw * 2
@@ -317,9 +316,22 @@ import './style.css'
       t.classList.toggle('lit', d < vh * 0.24)
     })
   }
+  // Mobile pop-in: each card pops once as it scrolls into view.
+  let s4io = null
+  function setupS4Pop() {
+    if (s4io) { s4io.disconnect(); s4io = null }
+    if (!mobile.matches || !('IntersectionObserver' in window)) return
+    s4io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('lit'); if (s4io) s4io.unobserve(e.target) }
+      })
+    }, { threshold: 0.25 })
+    texts.forEach((t) => { t.classList.remove('lit'); s4io.observe(t) })
+  }
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', onScroll)
-  if (mobile.addEventListener) mobile.addEventListener('change', onScroll)
+  if (mobile.addEventListener) mobile.addEventListener('change', () => { setupS4Pop(); onScroll() })
+  setupS4Pop()
   onScroll()
 })()
 
