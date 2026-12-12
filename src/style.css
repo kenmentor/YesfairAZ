@@ -2177,15 +2177,29 @@ nav div {
     transform: none
   }
 
+  .s4-tape {
+    counter-reset: ship
+  }
+
   .s4-text {
-    background: rgba(255, 255, 255, .94);
-    border: 1px solid rgba(1, 35, 57, .12);
-    border-radius: 16px;
-    padding: 20px 18px;
-    gap: 8px;
+    background: none;
+    border: 0;
+    border-top: 2px solid var(--ink);
+    border-radius: 0;
+    padding: 16px 0 34px;
+    gap: 10px;
     opacity: 0;
-    transform: scale(.92) translateY(24px);
-    transition: opacity .45s ease, transform .5s cubic-bezier(.2, .9, .25, 1)
+    transform: translateY(30px);
+    transition: opacity .55s ease, transform .65s cubic-bezier(.16, .7, .2, 1)
+  }
+
+  .s4-text::before {
+    counter-increment: ship;
+    content: "0" counter(ship);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .3em;
+    opacity: .5
   }
 
   .s4-text.lit {
@@ -2194,14 +2208,18 @@ nav div {
   }
 
   .s4-text h3 {
-    font-size: 22px;
-    line-height: 1.1
+    font-family: "Archivo Black", "Arial Black", Impact, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: -.02em;
+    font-size: clamp(40px, 12vw, 64px);
+    line-height: .94
   }
 
   .s4-text p {
-    font-size: 15px;
+    font-size: clamp(16px, 4.4vw, 18px);
     line-height: 1.6;
-    max-width: 100%
+    max-width: 34ch;
+    opacity: .8
   }
 }
 
@@ -2261,6 +2279,20 @@ nav div {
   .scroll-cue__arrow {
     animation: none
   }
+}
+
+/* Lenis smooth-scroll housekeeping (only applies while Lenis is running). */
+html.lenis,
+html.lenis body {
+  height: auto
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden
 }
 
 /* Real-device viewport stability: dvh tracks the URL bar frame-by-frame and

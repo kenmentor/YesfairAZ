@@ -1,5 +1,30 @@
 import './style.css'
 
+// Buttery inertial scrolling (Lenis, vanilla — no framework needed).
+// Skipped with reduced-motion; fails safe to native scroll if the CDN/local
+// bundle can't load. Sticky scenes and scroll listeners all read native
+// scroll position, so nothing else has to change.
+;(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  import('lenis')
+    .then(({ default: Lenis }) => {
+      const lenis = new Lenis({ duration: 1.15, syncTouch: true })
+      const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf) }
+      requestAnimationFrame(raf)
+      document.querySelectorAll('a[href^="#"]').forEach((a) => {
+        a.addEventListener('click', (e) => {
+          const id = a.getAttribute('href')
+          if (id.length < 2) return
+          const target = document.querySelector(id)
+          if (!target) return
+          e.preventDefault()
+          lenis.scrollTo(target)
+        })
+      })
+    })
+    .catch(() => {})
+})()
+
 // Stable viewport height for scroll math. window.innerHeight jumps 50–100px on
 // real phones every time the URL bar shows/hides (desktop simulators never do
 // this), which makes every `p = -top / total` calculation flap mid-scroll.
