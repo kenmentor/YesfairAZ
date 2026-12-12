@@ -1,5 +1,14 @@
 import './style.css'
 
+// Stable viewport height for scroll math. window.innerHeight jumps 50–100px on
+// real phones every time the URL bar shows/hides (desktop simulators never do
+// this), which makes every `p = -top / total` calculation flap mid-scroll.
+// documentElement.clientHeight is far more stable, so use it everywhere.
+function stableVH() {
+  const c = document.documentElement && document.documentElement.clientHeight
+  return c && c > 0 ? c : window.innerHeight
+}
+
 // Engineer showcase — image never moves, only grows to settle; text swaps split-side
 ;(function () {
   const wrap = document.getElementById('engineer')
@@ -30,7 +39,7 @@ import './style.css'
   }
   function onScroll() {
     const r = wrap.getBoundingClientRect()
-    const total = r.height - window.innerHeight
+    const total = r.height - stableVH()
     if (total <= 0) { setStep(0); setStage(0); return }
     const p = Math.min(Math.max(-r.top / total, 0), 1)
     setStep(Math.min(2, Math.floor(p * 3)))
@@ -137,10 +146,10 @@ import './style.css'
       if (mode !== 'static') { clearFixed(); mode = 'static'; lock = null }
       return
     }
-    // Mobile: pin with scroll position, never viewport height (the URL bar
-    // constantly changes innerHeight and would flap the pin on/off).
+    // Mobile: static crossfade only (see updateMobile) — never pin to viewport
+    // height, the URL bar would flap the pin on/off on real devices.
     if (small.matches) { updateMobile(); return }
-    const vh = window.innerHeight
+    const vh = stableVH()
     const heroRect = hero.getBoundingClientRect()
     if (heroRect.bottom > vh + 8) {
       if (mode !== 'static') { clearFixed(); mode = 'static'; lock = null }
@@ -158,56 +167,21 @@ import './style.css'
     }
     updateSnap(heroEng.getBoundingClientRect())
   }
-  // Mobile handoff: static at page top, pinned while the hero leaves, then
-  // glides onto the black image — tracked 1:1 after settling, so nothing
-  // drifts and snaps back.
+  // Mobile handoff: NO position:fixed pinning. Real-phone URL bars resize the
+  // viewport every scroll frame, so a fixed hero flaps on/off and distorts
+  // (desktop simulators have static chrome, which is why it looked fine there).
+  // Instead: static hero image, crossfade the black-section copy in/out.
   function updateMobile() {
-    if (window.scrollY <= 4) {
-      if (mode !== 'static') { clearFixed(); mode = 'static'; lock = null }
-      blackImg.style.opacity = '0'
-      return
-    }
-    if (mode === 'static') {
-      const r = heroEng.getBoundingClientRect()
-      lock = { top: r.top, left: r.left, width: r.width, height: r.height }
-      heroEng.style.position = 'fixed'
-      heroEng.style.transition = 'opacity .2s ease'
-      restoreFit()
-      morphTo(r)
-      heroEng.style.zIndex = '5'
-      heroMedia.style.zIndex = '5'
-      mode = 'locked'
-    }
+    if (mode !== 'static') { clearFixed(); mode = 'static'; lock = null }
+    heroEng.style.visibility = ''
+    heroEng.style.opacity = ''
     const bRect = engWrap.getBoundingClientRect()
     const shotOn = engWrap.querySelector('.engshow-shot.on')
-    if (mode === 'locked' && bRect.top <= 4) {
-      mode = 'snapped'
-      if (!shotOn) { settleOnBlack(); return }
-    }
-    if (mode === 'snapped') {
-      if (bRect.top > 14) {
-        unsnapToLocked()
-      } else if (shotOn) {
-        window.clearTimeout(hideTimer)
-        window.clearTimeout(settleTimer)
-        settleTimer = 0
-        heroEng.style.visibility = 'hidden'
-        blackImg.style.opacity = '0'
-      } else {
-        // Still on the engineer stage: keep the pinned hero glued to the
-        // sticky black image every frame (no transition after settling).
-        if (heroEng.style.visibility === 'hidden') {
-          matchFit()
-          heroEng.style.transition = 'opacity .2s ease'
-          trackBlack()
-          heroEng.style.visibility = ''
-          blackImg.style.opacity = '1'
-        } else {
-          trackBlack()
-          blackImg.style.opacity = '1'
-        }
-      }
-    } else if (mode === 'locked') {
+    const vh = stableVH()
+    // Black image takes over once the engineer section reaches the viewport.
+    if (bRect.top <= vh * 0.85 && !shotOn) {
+      blackImg.style.opacity = '1'
+    } else {
       blackImg.style.opacity = '0'
     }
   }
@@ -279,7 +253,7 @@ import './style.css'
   }
   function onScroll() {
     const r = wrap.getBoundingClientRect()
-    const total = r.height - window.innerHeight
+    const total = r.height - stableVH()
     if (total <= 0) { setStep(0); return }
     const p = Math.min(Math.max(-r.top / total, 0), 1)
     setStep(Math.min(2, Math.floor(p * 3)))
@@ -306,7 +280,7 @@ import './style.css'
   }
   function onScroll() {
     const r = wrap.getBoundingClientRect()
-    const total = r.height - window.innerHeight
+    const total = r.height - stableVH()
     if (total <= 0) { setStep(0); return }
     const p = Math.min(Math.max(-r.top / total, 0), 1)
     setStep(Math.min(2, Math.floor(p * 3)))
@@ -328,26 +302,33 @@ import './style.css'
   const shipBg = wrap.querySelector('.s4-shipbg')
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const mobile = window.matchMedia('(max-width: 900px)')
-  // Mobile: ship is pinned by CSS (sticky), tapes are flattened — no JS
-  // transforms. Texts still light up as they pass the ship.
+  // Mobile: ship is pinned by CSS (sticky), tapes are flattened.
+  // The SHIP IMAGE (not its container) translates, and the container clips —
+  // so the animation can never widen the page on real phones. Texts pop in
+  // via IntersectionObserver below.
   function onScroll() {
     const r = wrap.getBoundingClientRect()
-    const total = r.height - window.innerHeight
+    const total = r.height - stableVH()
     if (total <= 0) return
     const p = Math.min(Math.max(-r.top / total, 0), 1)
-    const vh = window.innerHeight
+    const vh = stableVH()
     if (mobile.matches) {
-      // Ship first: full bow-to-stern trip while pinned, fully gone before
-      // the cards arrive — cards never overlap the ship. Then plain list.
       tapes.forEach((t) => { t.style.transform = '' })
       if (grid) grid.style.transform = ''
-      if (ship && shipBg) {
-        const vw = window.innerWidth
-        const S = ship.offsetWidth || vw * 2
-        const x0 = vw / 2 + S / 2 - 40
-        const x1 = -(vw / 2 + S / 2)
-        const q = Math.min(p / 0.45, 1)
-        shipBg.style.transform = `translate3d(${(x0 + q * (x1 - x0)).toFixed(1)}px,0,0)`
+      if (shipBg) shipBg.style.transform = ''
+      if (ship) {
+        // Skip until the PNG has real dimensions (slow mobile networks load
+        // seconds later than localhost — measuring early caused a jump).
+        const S = ship.offsetWidth
+        if (S > 0) {
+          const vw = window.innerWidth
+          // Travel distance clamped so the image slides across its clipped
+          // container instead of shoving the whole page sideways.
+          const travel = Math.min(vw * 0.9 + S / 2, S + vw)
+          const q = Math.min(p / 0.45, 1)
+          const x = vw * 0.55 + S / 2 - q * travel
+          ship.style.transform = `translate3d(${x.toFixed(1)}px,0,0) scaleX(-1)`
+        }
       }
       return
     }
@@ -390,6 +371,12 @@ import './style.css'
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', onScroll)
   if (mobile.addEventListener) mobile.addEventListener('change', () => { setupS4Pop(); onScroll() })
+  // Recompute once the ship PNG actually arrives (real 4G loads far later
+  // than localhost — without this the first measurement is 0 and it jumps).
+  if (ship) {
+    if (ship.complete) onScroll()
+    else ship.addEventListener('load', onScroll, { once: true })
+  }
   setupS4Pop()
   onScroll()
 })()
