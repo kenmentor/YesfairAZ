@@ -1697,37 +1697,155 @@ nav div {
 }
 
 .foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 22px 4vw calc(22px + env(safe-area-inset-bottom, 0px));
-  color: var(--mute);
-  font-size: 14px;
-  font-weight: 500;
-  border-top: 1px solid currentColor
+  background: var(--deep);
+  color: var(--beige);
+  padding: 9vh 4vw calc(26px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  gap: clamp(28px, 5vh, 56px);
+  overflow: clip
+}
+
+.foot-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 80px);
+  align-items: start
+}
+
+.foot-brandblock {
+  display: grid;
+  gap: 18px;
+  align-content: start
 }
 
 .foot-brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  color: var(--fg);
-  font-weight: 700;
+  gap: 16px;
+  font-family: "Archivo Black", "Arial Black", Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -.02em;
+  font-size: clamp(30px, 4vw, 46px);
+  line-height: 1;
+  color: var(--beige);
   text-decoration: none
 }
 
 .foot-brand img {
-  width: 28px;
-  height: 28px;
+  width: clamp(64px, 7vw, 96px);
+  height: clamp(64px, 7vw, 96px);
   border-radius: 50%;
   object-fit: cover;
   background: #fff;
+  display: block;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .35)
+}
+
+.foot-tag {
+  margin: 0;
+  font-size: clamp(15px, 1.6vw, 18px);
+  font-weight: 500;
+  opacity: .75;
+  max-width: 30ch
+}
+
+.foot-social {
+  display: flex;
+  gap: 12px;
+  margin-top: 6px
+}
+
+.foot-social a {
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid rgba(231, 229, 200, .4);
+  border-radius: 50%;
+  color: var(--beige);
+  transition: background .25s ease, color .25s ease, transform .25s ease, border-color .25s ease
+}
+
+.foot-social a:hover {
+  background: var(--beige);
+  color: var(--deep);
+  border-color: var(--beige);
+  transform: translateY(-3px)
+}
+
+.foot-social svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
   display: block
 }
 
-.foot p {
+.foot-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 48px)
+}
+
+.foot-links h4 {
+  margin: 0 0 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  opacity: .6
+}
+
+.foot-links a {
+  display: block;
+  padding: 7px 0;
+  font-size: clamp(16px, 1.7vw, 19px);
+  font-weight: 600;
+  color: var(--beige);
+  opacity: .9;
+  width: fit-content
+}
+
+.foot-links a:hover {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 5px
+}
+
+.foot-giant {
+  font-family: "Archivo Black", "Arial Black", Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -.035em;
+  line-height: .85;
+  font-size: clamp(56px, 12vw, 230px);
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(231, 229, 200, .4);
+  user-select: none;
+  max-width: 100%
+}
+
+.foot-base {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  border-top: 1px solid rgba(231, 229, 200, .25);
+  padding-top: 20px;
+  font-size: 13.5px;
+  font-weight: 500;
+  opacity: .85
+}
+
+.foot-base p {
   margin: 0
+}
+
+.foot-base a {
+  color: var(--beige);
+  font-weight: 700;
+  white-space: nowrap
 }
 
 @media (max-width:640px) {
@@ -1735,11 +1853,19 @@ nav div {
     display: none
   }
 
-  .foot {
+  .foot-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px
+  }
+
+  .foot-giant {
+    font-size: clamp(48px, 12.5vw, 110px)
+  }
+
+  .foot-base {
     flex-direction: column;
     justify-content: center;
-    text-align: center;
-    gap: 10px
+    text-align: center
   }
 }
 
