@@ -146,9 +146,9 @@ function stableVH() {
       if (mode !== 'static') { clearFixed(); mode = 'static'; lock = null }
       return
     }
-    // Mobile: static crossfade only (see updateMobile) — never pin to viewport
-    // height, the URL bar would flap the pin on/off on real devices.
-    if (small.matches) { updateMobile(); return }
+    // Same pinned handoff on mobile and desktop. Viewport height comes from
+    // stableVH() (immune to URL-bar resizing), and the snap uses a 4px/14px
+    // hysteresis band, so the pin can't flap on real phones.
     const vh = stableVH()
     const heroRect = hero.getBoundingClientRect()
     if (heroRect.bottom > vh + 8) {
@@ -167,25 +167,7 @@ function stableVH() {
     }
     updateSnap(heroEng.getBoundingClientRect())
   }
-  // Mobile handoff: NO position:fixed pinning. Real-phone URL bars resize the
-  // viewport every scroll frame, so a fixed hero flaps on/off and distorts
-  // (desktop simulators have static chrome, which is why it looked fine there).
-  // Instead: static hero image, crossfade the black-section copy in/out.
-  function updateMobile() {
-    if (mode !== 'static') { clearFixed(); mode = 'static'; lock = null }
-    heroEng.style.visibility = ''
-    heroEng.style.opacity = ''
-    const bRect = engWrap.getBoundingClientRect()
-    const shotOn = engWrap.querySelector('.engshow-shot.on')
-    const vh = stableVH()
-    // Black image takes over once the engineer section reaches the viewport.
-    if (bRect.top <= vh * 0.85 && !shotOn) {
-      blackImg.style.opacity = '1'
-    } else {
-      blackImg.style.opacity = '0'
-    }
-  }
-  // Desktop snap handling — glide the pinned hero onto the black image, then
+  // Snap handling — glide the pinned hero onto the black image, then
   // crossfade invisibly once aligned. Pure 1:1 tracking after the glide.
   function updateSnap() {
     const bRect = engWrap.getBoundingClientRect()
@@ -322,11 +304,13 @@ function stableVH() {
         const S = ship.offsetWidth
         if (S > 0) {
           const vw = window.innerWidth
-          // Travel distance clamped so the image slides across its clipped
-          // container instead of shoving the whole page sideways.
-          const travel = Math.min(vw * 0.9 + S / 2, S + vw)
+          // Full bow-to-stern trip: starts fully off-screen right, ends fully
+          // off-screen left. Safe because only the IMAGE moves and its sticky
+          // container clips — the page itself can never widen.
+          const x0 = vw / 2 + S / 2 + 24
+          const x1 = -(vw / 2 + S / 2 + 24)
           const q = Math.min(p / 0.45, 1)
-          const x = vw * 0.55 + S / 2 - q * travel
+          const x = x0 + q * (x1 - x0)
           ship.style.transform = `translate3d(${x.toFixed(1)}px,0,0) scaleX(-1)`
         }
       }
