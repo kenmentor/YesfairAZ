@@ -9,6 +9,17 @@ function stableVH() {
   return c && c > 0 ? c : window.innerHeight
 }
 
+// Coalesce scroll work into one frame. Several sections each measured layout
+// on every raw scroll event — on phones that janked mid-swipe.
+function rafThrottle(fn) {
+  let tick = false
+  return function (...args) {
+    if (tick) return
+    tick = true
+    requestAnimationFrame(() => { tick = false; fn.apply(this, args) })
+  }
+}
+
 // Engineer showcase — image never moves, only grows to settle; text swaps split-side
 ;(function () {
   const wrap = document.getElementById('engineer')
@@ -19,6 +30,8 @@ function stableVH() {
   const texts = [...wrap.querySelectorAll('.engshow-text')]
   const blackImg = wrap.querySelector('#engImg')
   const cue = wrap.querySelector('.scroll-cue')
+  const dots = [...wrap.querySelectorAll('.engshow-dots i')]
+  const count = wrap.querySelector('[data-eng-cur]')
   const small = window.matchMedia('(max-width: 900px)')
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   let cur = -1
@@ -27,6 +40,8 @@ function stableVH() {
     if (step === cur) return
     cur = step
     texts.forEach((t) => t.classList.toggle('on', Number(t.dataset.text) === step))
+    dots.forEach((d, i) => d.classList.toggle('on', i === step))
+    if (count) count.textContent = String(step + 1).padStart(2, '0')
   }
   function setStage(next) {
     if (next === stage) return
@@ -47,7 +62,7 @@ function stableVH() {
   }
   setStep(0)
   setStage(0)
-  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('scroll', rafThrottle(onScroll), { passive: true })
   window.addEventListener('resize', onScroll)
   if (small.addEventListener) small.addEventListener('change', () => { stage = -1; onScroll() })
   onScroll()
@@ -241,7 +256,7 @@ function stableVH() {
     setStep(Math.min(2, Math.floor(p * 3)))
   }
   setStep(0)
-  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('scroll', rafThrottle(onScroll), { passive: true })
   window.addEventListener('resize', onScroll)
   onScroll()
 })()
@@ -268,7 +283,7 @@ function stableVH() {
     setStep(Math.min(2, Math.floor(p * 3)))
   }
   setStep(0)
-  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('scroll', rafThrottle(onScroll), { passive: true })
   window.addEventListener('resize', onScroll)
   onScroll()
 })()
@@ -309,7 +324,7 @@ function stableVH() {
           // container clips — the page itself can never widen.
           const x0 = vw / 2 + S / 2 + 24
           const x1 = -(vw / 2 + S / 2 + 24)
-          const q = Math.min(p / 0.45, 1)
+          const q = Math.min(p / 0.35, 1)
           const x = x0 + q * (x1 - x0)
           ship.style.transform = `translate3d(${x.toFixed(1)}px,0,0) scaleX(-1)`
         }
@@ -352,7 +367,7 @@ function stableVH() {
     }, { threshold: 0.25 })
     texts.forEach((t) => { t.classList.remove('lit'); s4io.observe(t) })
   }
-  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('scroll', rafThrottle(onScroll), { passive: true })
   window.addEventListener('resize', onScroll)
   if (mobile.addEventListener) mobile.addEventListener('change', () => { setupS4Pop(); onScroll() })
   // Recompute once the ship PNG actually arrives (real 4G loads far later
@@ -363,6 +378,34 @@ function stableVH() {
   }
   setupS4Pop()
   onScroll()
+})()
+
+// Intro statement reveal — kicker fades, headline lines rise out of a mask.
+;(function () {
+  const sec = document.getElementById('intro')
+  if (!sec) return
+  const h2 = sec.querySelector('h2')
+  if (!h2) return
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (reduce || !('IntersectionObserver' in window)) return
+  const parts = h2.innerHTML.split(/<br\s*\/?>/i)
+  if (parts.length > 1) {
+    h2.innerHTML = parts
+      .map((p) => `<span class="intro-line"><span class="intro-line__inner">${p}</span></span>`)
+      .join('')
+  } else {
+    h2.innerHTML = `<span class="intro-line"><span class="intro-line__inner">${h2.innerHTML}</span></span>`
+  }
+  sec.classList.add('intro-anim')
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) { sec.classList.add('in'); io.disconnect() }
+      })
+    },
+    { threshold: 0.35 }
+  )
+  io.observe(sec)
 })()
 
 // Contact form — validate + open mail client

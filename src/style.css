@@ -451,10 +451,51 @@ nav div {
 
 .engshow-copy {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 18px;
   min-width: 0;
   position: relative;
   z-index: 1
+}
+
+.engshow-progress {
+  display: flex;
+  align-items: center;
+  gap: 14px
+}
+
+.engshow-count {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .22em;
+  color: var(--beige);
+  opacity: .85;
+  white-space: nowrap
+}
+
+.engshow-count b {
+  font-variant-numeric: tabular-nums
+}
+
+.engshow-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px
+}
+
+.engshow-dots i {
+  width: 26px;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(231, 229, 200, .25);
+  transition: background .35s ease, width .35s ease
+}
+
+.engshow-dots i.on {
+  width: 44px;
+  background: var(--beige)
 }
 
 .engshow-texts {
@@ -674,7 +715,7 @@ nav div {
 
 @media (max-width:900px) {
   .produce {
-    height: 300vh
+    height: 220vh
   }
 
   .produce-sticky {
@@ -1080,7 +1121,7 @@ nav div {
 
 @media (max-width:900px) {
   .s3 {
-    height: 300vh
+    height: 220vh
   }
 
   .s3-sticky {
@@ -1743,10 +1784,45 @@ nav div {
   }
 }
 
+/* Intro statement reveal — lines rise out of a mask with a stagger, kicker
+   fades first. Classes are added by JS only, so no-JS stays fully visible.
+   Honors prefers-reduced-motion (JS skips adding the classes entirely). */
+.intro-anim .intro-kicker {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .6s ease, transform .6s cubic-bezier(.2, .7, .2, 1)
+}
+
+.intro-anim .intro-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: .09em;
+  margin-bottom: -.09em
+}
+
+.intro-anim .intro-line__inner {
+  display: block;
+  transform: translateY(112%);
+  transition: transform 1s cubic-bezier(.16, .7, .2, 1)
+}
+
+.intro-anim .intro-line:nth-child(2) .intro-line__inner {
+  transition-delay: .14s
+}
+
+.intro-anim.in .intro-kicker {
+  opacity: .7;
+  transform: none
+}
+
+.intro-anim.in .intro-line__inner {
+  transform: none
+}
+
 /* Engineer showcase — mobile: big bottom-anchored engineer, copy on top (desktop untouched) */
 @media (max-width:900px) {
   .engshow {
-    height: 400vh
+    height: 300vh
   }
 
   .engshow-sticky {
@@ -1763,25 +1839,34 @@ nav div {
 
   .engshow-copy {
     order: 1;
-    align-items: flex-start;
-    min-width: 0
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: 14px;
+    min-width: 0;
+    padding-top: 6vh
+  }
+
+  .engshow-count {
+    font-size: 14px
   }
 
   .engshow-text {
-    gap: 10px;
+    gap: 12px;
     align-content: start
   }
 
   .engshow-text h3 {
-    font-size: clamp(24px, 6.4vw, 30px);
-    line-height: 1.06;
+    font-size: clamp(30px, 8.4vw, 42px);
+    line-height: 1.02;
+    letter-spacing: -.015em;
     text-wrap: balance
   }
 
   .engshow-text p {
-    font-size: 15px;
+    font-size: clamp(16px, 4.4vw, 18px);
     line-height: 1.6;
-    max-width: 100%
+    max-width: 100%;
+    opacity: .92
   }
 
   .engshow-visual {
@@ -1807,9 +1892,9 @@ nav div {
 
   .engshow-visual img#engImg {
     width: 100%;
-    max-width: 480px;
+    max-width: 420px;
     height: auto;
-    max-height: 58svh;
+    max-height: 44svh;
     object-fit: contain;
     object-position: 50% 100%;
     margin: 0 auto
@@ -1817,18 +1902,18 @@ nav div {
 
   .engshow-shot {
     width: 100%;
-    max-width: 400px;
+    max-width: 360px;
     margin: 0 auto
   }
 
   .engshow-shot[data-shot="2"] {
-    max-width: 440px
+    max-width: 400px
   }
 
   .engshow-shot img {
     width: 100%;
     height: auto;
-    max-height: 58svh;
+    max-height: 44svh;
     object-fit: contain
   }
 }
