@@ -241,12 +241,16 @@ function rafThrottle(fn) {
   if (!wrap) return
   const shots = [...wrap.querySelectorAll('.produce-shot')]
   const texts = [...wrap.querySelectorAll('.produce-text')]
+  const dots = [...wrap.querySelectorAll('.produce-dots i')]
+  const count = wrap.querySelector('[data-produce-cur]')
   let cur = -1
   function setStep(step) {
     if (step === cur) return
     cur = step
     shots.forEach((s) => s.classList.toggle('on', Number(s.dataset.shot) === step))
     texts.forEach((t) => t.classList.toggle('on', Number(t.dataset.text) === step))
+    dots.forEach((d, i) => d.classList.toggle('on', i === step))
+    if (count) count.textContent = String(step + 1).padStart(2, '0')
   }
   function onScroll() {
     const r = wrap.getBoundingClientRect()
