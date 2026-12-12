@@ -1720,20 +1720,14 @@ nav div {
 
 .foot-brand {
   display: inline-flex;
-  align-items: center;
-  gap: 16px;
-  font-family: "Archivo Black", "Arial Black", Impact, sans-serif;
-  text-transform: uppercase;
-  letter-spacing: -.02em;
-  font-size: clamp(30px, 4vw, 46px);
-  line-height: 1;
+  width: fit-content;
   color: var(--beige);
   text-decoration: none
 }
 
 .foot-brand img {
-  width: clamp(64px, 7vw, 96px);
-  height: clamp(64px, 7vw, 96px);
+  width: clamp(88px, 9vw, 128px);
+  height: clamp(88px, 9vw, 128px);
   border-radius: 50%;
   object-fit: cover;
   background: #fff;
@@ -1777,8 +1771,11 @@ nav div {
 .foot-social svg {
   width: 20px;
   height: 20px;
-  fill: currentColor;
   display: block
+}
+
+.foot-social svg path {
+  fill: currentColor
 }
 
 .foot-links {
@@ -1816,11 +1813,10 @@ nav div {
   font-family: "Archivo Black", "Arial Black", Impact, sans-serif;
   text-transform: uppercase;
   letter-spacing: -.035em;
-  line-height: .85;
-  font-size: clamp(56px, 12vw, 230px);
+  line-height: .88;
+  font-size: clamp(44px, 11vw, 200px);
   white-space: nowrap;
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgba(231, 229, 200, .4);
+  color: var(--beige);
   user-select: none;
   max-width: 100%
 }
@@ -1859,7 +1855,7 @@ nav div {
   }
 
   .foot-giant {
-    font-size: clamp(48px, 12.5vw, 110px)
+    font-size: clamp(40px, 11vw, 110px)
   }
 
   .foot-base {
