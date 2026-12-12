@@ -1,0 +1,45 @@
+/* CSS HEX */
+--deep-space-blue: #0C283Aff;
+--deep-space-blue-2: #0E2E43ff;
+--deep-space-blue-3: #012339ff;
+--platinum: #F1F4F4ff;
+--beige: #E7E5C8ff;
+
+/* CSS HSL */
+--deep-space-blue: hsla(203, 66%, 14%, 1);
+--deep-space-blue-2: hsla(204, 65%, 16%, 1);
+--deep-space-blue-3: hsla(204, 97%, 11%, 1);
+--platinum: hsla(180, 12%, 95%, 1);
+--beige: hsla(56, 39%, 85%, 1);
+
+/* SCSS HEX */
+$deep-space-blue: #0C283Aff;
+$deep-space-blue-2: #0E2E43ff;
+$deep-space-blue-3: #012339ff;
+$platinum: #F1F4F4ff;
+$beige: #E7E5C8ff;
+
+/* SCSS HSL */
+$deep-space-blue: hsla(203, 66%, 14%, 1);
+$deep-space-blue-2: hsla(204, 65%, 16%, 1);
+$deep-space-blue-3: hsla(204, 97%, 11%, 1);
+$platinum: hsla(180, 12%, 95%, 1);
+$beige: hsla(56, 39%, 85%, 1);
+
+/* SCSS RGB */
+$deep-space-blue: rgba(12, 40, 58, 1);
+$deep-space-blue-2: rgba(14, 46, 67, 1);
+$deep-space-blue-3: rgba(1, 35, 57, 1);
+$platinum: rgba(241, 244, 244, 1);
+$beige: rgba(231, 229, 200, 1);
+
+/* SCSS Gradient */
+$gradient-top: linear-gradient(0deg, #0C283Aff, #0E2E43ff, #012339ff, #F1F4F4ff, #E7E5C8ff);
+$gradient-right: linear-gradient(90deg, #0C283Aff, #0E2E43ff, #012339ff, #F1F4F4ff, #E7E5C8ff);
+$gradient-bottom: linear-gradient(180deg, #0C283Aff, #0E2E43ff, #012339ff, #F1F4F4ff, #E7E5C8ff);
+$gradient-left: linear-gradient(270deg, #0C283Aff, #0E2E43ff, #012339ff, #F1F4F4ff, #E7E5C8ff);
+$gradient-top-right: linear-gradient(45deg, #0C283Aff, #0E2E43ff, #012339ff, #F1F4F4ff, #E7E5C8ff);
+$gradient-bottom-right: linear-gradient(135deg, #0C283Aff, #0E2E43ff, #012339ff, #F1F4F4ff, #E7E5C8ff);
+$gradient-top-left: linear-gradient(225deg, #0C283Aff, #0E2E43ff, #012339ff, #F1F4F4ff, #E7E5C8ff);
+$gradient-bottom-left: linear-gradient(315deg, #0C283Aff, #0E2E43ff, #012339ff, #F1F4F4ff, #E7E5C8ff);
+$gradient-radial: radial-gradient(#0C283Aff, #0E2E43ff, #012339ff, #F1F4F4ff, #E7E5C8ff);

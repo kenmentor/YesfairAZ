@@ -9,6 +9,7 @@ import './style.css'
   const words = [...wrap.querySelectorAll('.engshow-word')]
   const texts = [...wrap.querySelectorAll('.engshow-text')]
   const blackImg = wrap.querySelector('#engImg')
+  const cue = wrap.querySelector('.scroll-cue')
   const small = window.matchMedia('(max-width: 900px)')
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   let cur = -1
@@ -58,9 +59,12 @@ import './style.css'
   let mode = 'static'
   let lock = null
   let hideTimer = 0
+  let settleTimer = 0
   let lastW = window.innerWidth
   const capable = () => !reduce.matches
   function clearFixed() {
+    window.clearTimeout(hideTimer)
+    window.clearTimeout(settleTimer)
     heroEng.style.position = ''
     heroEng.style.top = ''
     heroEng.style.left = ''
@@ -70,6 +74,8 @@ import './style.css'
     heroEng.style.visibility = ''
     heroEng.style.opacity = ''
     heroEng.style.transition = ''
+    heroEng.style.objectFit = ''
+    heroEng.style.objectPosition = ''
     heroMedia.style.zIndex = ''
   }
   function morphTo(rect) {
@@ -77,6 +83,54 @@ import './style.css'
     heroEng.style.left = rect.left + 'px'
     heroEng.style.width = rect.width + 'px'
     heroEng.style.height = rect.height + 'px'
+  }
+  // Hero image is `cover` but the black-section image is `contain` — match the
+  // fit before crossfading so the settle doesn't pop.
+  function matchFit() {
+    heroEng.style.objectFit = 'contain'
+    heroEng.style.objectPosition = '50% 100%'
+  }
+  function restoreFit() {
+    heroEng.style.objectFit = ''
+    heroEng.style.objectPosition = ''
+  }
+  function trackBlack() {
+    morphTo(blackImg.getBoundingClientRect())
+  }
+  // Smoothly settle the pinned hero onto the black image, then swap invisibly.
+  // Called every frame while snapped on stage 0 — after the entry animation it
+  // is a 1:1 track with no transition, so nothing can drift and snap back.
+  function settleOnBlack() {
+    matchFit()
+    heroEng.style.visibility = ''
+    heroEng.style.opacity = ''
+    blackImg.style.opacity = '1'
+    trackBlack()
+    window.clearTimeout(hideTimer)
+    window.clearTimeout(settleTimer)
+    // First frames: glide from the pinned rect to the black rect…
+    heroEng.style.transition = 'top .38s cubic-bezier(.2,.7,.2,1), left .38s cubic-bezier(.2,.7,.2,1), width .38s cubic-bezier(.2,.7,.2,1), height .38s cubic-bezier(.2,.7,.2,1), opacity .2s ease'
+    settleTimer = window.setTimeout(() => {
+      settleTimer = 0
+      // …then lock 1:1 so further sticky scrolling tracks pixel-perfect.
+      heroEng.style.transition = 'opacity .2s ease'
+      trackBlack()
+      hideTimer = window.setTimeout(() => {
+        if (mode === 'snapped' && !engWrap.querySelector('.engshow-shot.on')) heroEng.style.visibility = 'hidden'
+      }, 60)
+    }, 400)
+  }
+  function unsnapToLocked() {
+    mode = 'locked'
+    window.clearTimeout(hideTimer)
+    window.clearTimeout(settleTimer)
+    settleTimer = 0
+    heroEng.style.transition = 'opacity .2s ease'
+    restoreFit()
+    if (lock) morphTo(lock)
+    heroEng.style.visibility = ''
+    heroEng.style.opacity = ''
+    blackImg.style.opacity = '0'
   }
   function update() {
     if (!capable()) {
@@ -105,8 +159,8 @@ import './style.css'
     updateSnap(heroEng.getBoundingClientRect())
   }
   // Mobile handoff: static at page top, pinned while the hero leaves, then
-  // tracked 1:1 onto the black image every frame — no transitions, so nothing
-  // can drift and snap back.
+  // glides onto the black image — tracked 1:1 after settling, so nothing
+  // drifts and snaps back.
   function updateMobile() {
     if (window.scrollY <= 4) {
       if (mode !== 'static') { clearFixed(); mode = 'static'; lock = null }
@@ -117,6 +171,8 @@ import './style.css'
       const r = heroEng.getBoundingClientRect()
       lock = { top: r.top, left: r.left, width: r.width, height: r.height }
       heroEng.style.position = 'fixed'
+      heroEng.style.transition = 'opacity .2s ease'
+      restoreFit()
       morphTo(r)
       heroEng.style.zIndex = '5'
       heroMedia.style.zIndex = '5'
@@ -126,60 +182,63 @@ import './style.css'
     const shotOn = engWrap.querySelector('.engshow-shot.on')
     if (mode === 'locked' && bRect.top <= 4) {
       mode = 'snapped'
-      window.clearTimeout(hideTimer)
+      if (!shotOn) { settleOnBlack(); return }
     }
     if (mode === 'snapped') {
       if (bRect.top > 14) {
-        mode = 'locked'
+        unsnapToLocked()
+      } else if (shotOn) {
         window.clearTimeout(hideTimer)
-        if (lock) morphTo(lock)
-        heroEng.style.visibility = ''
-        heroEng.style.opacity = ''
+        window.clearTimeout(settleTimer)
+        settleTimer = 0
+        heroEng.style.visibility = 'hidden'
         blackImg.style.opacity = '0'
       } else {
-        if (lock) morphTo(blackImg.getBoundingClientRect())
-        if (shotOn) {
-          heroEng.style.visibility = 'hidden'
-          blackImg.style.opacity = '0'
-        } else {
+        // Still on the engineer stage: keep the pinned hero glued to the
+        // sticky black image every frame (no transition after settling).
+        if (heroEng.style.visibility === 'hidden') {
+          matchFit()
+          heroEng.style.transition = 'opacity .2s ease'
+          trackBlack()
+          heroEng.style.visibility = ''
           blackImg.style.opacity = '1'
-          if (heroEng.style.visibility !== 'hidden') {
-            window.clearTimeout(hideTimer)
-            hideTimer = window.setTimeout(() => {
-              if (mode === 'snapped' && !engWrap.querySelector('.engshow-shot.on')) heroEng.style.visibility = 'hidden'
-            }, 220)
-          }
+        } else {
+          trackBlack()
+          blackImg.style.opacity = '1'
         }
       }
     } else if (mode === 'locked') {
       blackImg.style.opacity = '0'
     }
   }
-  // Desktop snap handling (geometry never changes after lock — pure crossfade).
+  // Desktop snap handling — glide the pinned hero onto the black image, then
+  // crossfade invisibly once aligned. Pure 1:1 tracking after the glide.
   function updateSnap() {
     const bRect = engWrap.getBoundingClientRect()
     const shotOn = engWrap.querySelector('.engshow-shot.on')
     if (mode === 'locked' && bRect.top <= 4) {
       mode = 'snapped'
-      window.clearTimeout(hideTimer)
+      if (!shotOn) { settleOnBlack(); return }
     }
     if (mode === 'snapped') {
       if (bRect.top > 14) {
-        mode = 'locked'
-        window.clearTimeout(hideTimer)
-        heroEng.style.visibility = ''
-        heroEng.style.opacity = ''
-        blackImg.style.opacity = '0'
+        unsnapToLocked()
       } else if (shotOn) {
+        window.clearTimeout(hideTimer)
+        window.clearTimeout(settleTimer)
+        settleTimer = 0
         heroEng.style.visibility = 'hidden'
         blackImg.style.opacity = '0'
       } else {
-        blackImg.style.opacity = '1'
-        if (heroEng.style.visibility !== 'hidden') {
-          window.clearTimeout(hideTimer)
-          hideTimer = window.setTimeout(() => {
-            if (mode === 'snapped' && !engWrap.querySelector('.engshow-shot.on')) heroEng.style.visibility = 'hidden'
-          }, 220)
+        if (heroEng.style.visibility === 'hidden') {
+          matchFit()
+          heroEng.style.transition = 'opacity .2s ease'
+          trackBlack()
+          heroEng.style.visibility = ''
+          blackImg.style.opacity = '1'
+        } else {
+          trackBlack()
+          blackImg.style.opacity = '1'
         }
       }
     } else if (mode === 'locked') {
