@@ -1720,9 +1720,19 @@ nav div {
 
 .foot-brand {
   display: inline-flex;
+  align-items: center;
+  gap: 18px;
   width: fit-content;
   color: var(--beige);
   text-decoration: none
+}
+
+.foot-brand span {
+  font-family: "Archivo Black", "Arial Black", Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -.02em;
+  font-size: clamp(38px, 5vw, 64px);
+  line-height: .9
 }
 
 .foot-brand img {
