@@ -1706,10 +1706,7 @@ nav div {
 }
 
 .foot-main {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: clamp(28px, 5vw, 80px);
-  align-items: start
+  display: block
 }
 
 .foot-brandblock {
@@ -1755,13 +1752,14 @@ nav div {
 
 .foot-social {
   display: flex;
-  gap: 12px;
-  margin-top: 6px
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 10px
 }
 
 .foot-social a {
-  width: 48px;
-  height: 48px;
+  width: 64px;
+  height: 64px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1779,48 +1777,13 @@ nav div {
 }
 
 .foot-social svg {
-  width: 20px;
-  height: 20px;
+  width: 26px;
+  height: 26px;
   display: block
 }
 
 .foot-social svg path {
   fill: currentColor
-}
-
-.foot-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: start;
-  gap: 6px 34px;
-  counter-reset: foot;
-  padding-top: 8px
-}
-
-.foot-links a {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 10px;
-  padding: 12px 0;
-  font-size: clamp(17px, 1.9vw, 22px);
-  font-weight: 600;
-  color: var(--beige);
-  opacity: .9;
-  counter-increment: foot
-}
-
-.foot-links a::before {
-  content: "0" counter(foot);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .2em;
-  opacity: .55
-}
-
-.foot-links a:hover {
-  opacity: 1;
-  text-decoration: underline;
-  text-underline-offset: 6px
 }
 
 .foot-giant {
@@ -1861,11 +1824,6 @@ nav div {
 @media (max-width:640px) {
   nav div a:not(.pill) {
     display: none
-  }
-
-  .foot-main {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 32px
   }
 
   .foot-giant {
