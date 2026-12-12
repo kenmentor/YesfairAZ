@@ -1856,17 +1856,17 @@ nav div {
   }
 
   .engshow-text h3 {
-    font-size: clamp(30px, 8.4vw, 42px);
+    font-size: clamp(36px, 10vw, 50px);
     line-height: 1.02;
     letter-spacing: -.015em;
     text-wrap: balance
   }
 
   .engshow-text p {
-    font-size: clamp(16px, 4.4vw, 18px);
-    line-height: 1.6;
+    font-size: clamp(17px, 4.8vw, 20px);
+    line-height: 1.55;
     max-width: 100%;
-    opacity: .92
+    opacity: .95
   }
 
   .engshow-visual {
