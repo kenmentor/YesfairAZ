@@ -271,6 +271,8 @@ function rafThrottle(fn) {
   if (!wrap) return
   const cards = [...wrap.querySelectorAll('.s3-card')]
   const texts = [...wrap.querySelectorAll('.s3-text')]
+  const dots = [...wrap.querySelectorAll('.s3-dots i')]
+  const count = wrap.querySelector('[data-s3-cur]')
   let cur = -1
   function setStep(step) {
     if (step === cur) return
@@ -278,6 +280,8 @@ function rafThrottle(fn) {
     const visible = step + 2
     cards.forEach((c, i) => c.classList.toggle('on', i < visible))
     texts.forEach((t, i) => t.classList.toggle('on', i === step))
+    dots.forEach((d, i) => d.classList.toggle('on', i === step))
+    if (count) count.textContent = String(step + 1).padStart(2, '0')
   }
   function onScroll() {
     const r = wrap.getBoundingClientRect()
