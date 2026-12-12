@@ -416,6 +416,31 @@ function rafThrottle(fn) {
   io.observe(sec)
 })()
 
+// Testimonials — staggered entrance, one card at a time as it arrives.
+;(function () {
+  const cards = [...document.querySelectorAll('.testi-card')]
+  if (!cards.length) return
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (reduce || !('IntersectionObserver' in window)) {
+    cards.forEach((c) => c.classList.add('in'))
+    return
+  }
+  const coarse = window.matchMedia('(pointer: coarse)').matches
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) }
+      })
+    },
+    { threshold: 0.15, rootMargin: '0px 0px -6% 0px' }
+  )
+  cards.forEach((c, i) => {
+    const step = coarse ? (i % 2) * 0.07 : (i % 3) * 0.1
+    c.style.setProperty('--d', `${step.toFixed(2)}s`)
+    io.observe(c)
+  })
+})()
+
 // Contact form — validate + open mail client
 ;(function () {
   const form = document.getElementById('contactForm')

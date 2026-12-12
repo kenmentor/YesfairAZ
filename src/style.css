@@ -1383,15 +1383,49 @@ nav div {
 }
 
 .testi-card {
+  position: relative;
   break-inside: avoid;
   margin: 0 0 16px;
   background: var(--paper);
   border: 1px solid rgba(1, 35, 57, .2);
+  border-top: 3px solid var(--deep);
   border-radius: 18px;
-  padding: clamp(20px, 2.5vw, 28px);
+  padding: clamp(22px, 2.5vw, 30px);
   display: grid;
-  gap: 16px;
-  align-content: start
+  gap: 14px;
+  align-content: start;
+  overflow: hidden;
+  /* Entrance: staggered rise (delay set per-card by JS via --d) */
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity .7s ease, transform .8s cubic-bezier(.16, .7, .2, 1), box-shadow .3s ease;
+  transition-delay: var(--d, 0s), var(--d, 0s), 0s
+}
+
+.testi-card::before {
+  content: "\201C";
+  position: absolute;
+  top: -14px;
+  right: 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 110px;
+  line-height: 1;
+  color: var(--deep);
+  opacity: .12;
+  pointer-events: none
+}
+
+.testi-card.in {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s
+}
+
+@media (hover:hover) {
+  .testi-card.in:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px rgba(1, 35, 57, .14)
+  }
 }
 
 .testi-who {
@@ -1401,27 +1435,33 @@ nav div {
 }
 
 .avatar {
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   flex: none;
   border-radius: 50%;
   object-fit: cover;
   display: block;
-  background: var(--deep)
+  background: var(--deep);
+  border: 2px solid var(--beige);
+  box-shadow: 0 0 0 1.5px var(--deep)
 }
 
 .testi-who div {
   display: grid;
-  gap: 2px
+  gap: 3px
 }
 
 .testi-who strong {
-  font-size: 15px
+  font-size: 15.5px;
+  letter-spacing: .01em
 }
 
 .testi-who span {
-  font-size: 13px;
-  opacity: .65
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  opacity: .6
 }
 
 .testi-card p {
@@ -1443,6 +1483,18 @@ nav div {
   .testi-card {
     margin-bottom: 12px;
     border-radius: 14px
+  }
+
+  /* Mobile entrance is its own move: rise + settle-scale with a soft spring,
+     snappier delays for short viewports. */
+  .testi-card {
+    transform: translateY(48px) scale(.96);
+    transition: opacity .55s ease, transform .7s cubic-bezier(.2, 1.15, .3, 1), box-shadow .3s ease;
+    transition-delay: var(--d, 0s), var(--d, 0s), 0s
+  }
+
+  .testi-card.in {
+    transform: none
   }
 }
 
