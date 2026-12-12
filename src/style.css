@@ -1383,6 +1383,23 @@ nav div {
   .map-head {
     padding: 7vh 5vw 0
   }
+
+  /* Never trap touch scrolling: the map is decorative on phones, so vertical
+     swipes always go to the page and the section is shorter than the viewport
+     so users can see there's more below. */
+  .mapsec {
+    height: 78svh
+  }
+
+  #africaMap {
+    height: 78svh;
+    touch-action: pan-y
+  }
+
+  #africaMap .jsvectormap-container,
+  #africaMap svg {
+    touch-action: pan-y
+  }
 }
 
 .end {

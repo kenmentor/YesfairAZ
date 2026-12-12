@@ -401,12 +401,18 @@ function stableVH() {
   function boot() {
     if (!window.jsVectorMap) { setTimeout(boot, 300); return }
     try {
+      // Touch devices: never let the map hijack scroll. Drag-to-pan on a
+      // full-screen map traps users (desktop simulators use a mouse wheel,
+      // which is why this never showed up there).
+      const isTouch = window.matchMedia('(pointer: coarse)').matches ||
+        window.innerWidth <= 900
       const map = new window.jsVectorMap({
         selector: '#africaMap',
         map: 'world',
+        draggable: !isTouch,
         zoomButtons: false,
         zoomOnScroll: false,
-        showTooltip: true,
+        showTooltip: !isTouch,
         regionsSelectable: true,
         selectedRegions: ['NG'],
         focusOn: { region: 'NG', animate: true },
