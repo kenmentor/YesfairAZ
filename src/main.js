@@ -471,3 +471,4 @@ import './style.css'
   }
   boot()
 })()
+console.log("ok set")
